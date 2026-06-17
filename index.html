@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FeedBridge</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+<style>  
+:root{
+    --primary:#2E6A4F;
+    --secondary:#EAF4EE;
+    --accent:#FF6F61;
+    --text:#222222;
+    --bg:#FAFAF9;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Montserrat', sans-serif;
+}
+
+body{
+    background:var(--bg);
+    color:var(--text);
+}
+
+/* HEADER */
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:18px 40px;
+    background:white;
+    border-bottom:1px solid #eee;
+    position:sticky;
+    top:0;
+}
+
+.logo h1{
+    color:var(--primary);
+    font-size:22px;
+    font-weight:800;
+}
+
+.logo span{
+    font-size:12px;
+    color:#444;
+}
+
+nav a{
+    margin:0 12px;
+    text-decoration:none;
+    color:#444;
+    font-weight:500;
+}
+
+nav a.active{
+    color:var(--primary);
+    border-bottom:2px solid var(--primary);
+    padding-bottom:4px;
+}
+
+.btn{
+    background:var(--primary);
+    color:white;
+    padding:10px 18px;
+    border-radius:30px;
+    border:none;
+    cursor:pointer;
+}
+
+.welcome{
+    text-align:center;
+    background:var(--secondary);
+    color:var(--primary);
+    padding:12px;
+    font-size:18px;
+    font-weight:700;
+    font-family:'Poppins', sans-serif;
+    letter-spacing:1.5px;
+}
+
+/* blinking cursor */
+#typing-text::after{
+    content:"|";
+    animation:blink 1s infinite;
+}
+
+@keyframes blink{
+    0%{opacity:1;}
+    50%{opacity:0;}
+    100%{opacity:1;}
+}
+
+/* HERO */
+.hero{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:40px 40px;
+    min-height:70vh;
+    background:linear-gradient(to right, #f8fbf9, #ffffff);
+    border-radius:20px;
+}
+
+.hero-left{
+    max-width:50%;
+    margin-left:100px;
+    transform:translateX(20px);
+}
+
+.badge{
+    display:inline-block;
+    background:var(--secondary);
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:12px;
+    margin-bottom:15px;
+}
+
+.hero h2{
+    font-size:48px;
+    font-weight:800;
+    color:var(--primary);
+}
+
+.hero p{
+    margin:15px 0;
+    color:#555;
+    line-height:1.6;
+}
+
+.cta{
+    background:var(--primary);
+    color:white;
+    padding:12px 20px;
+    border-radius:30px;
+    border:none;
+    font-weight:600;
+    cursor:pointer;
+}
+
+/* IMAGE */
+.hero-right{
+    width:34%;
+    margin-right:100px;
+    display:flex;
+    justify-content:center;
+}
+
+.hero-right img{
+    width:85%;
+    max-width:320px;
+    border-radius:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.08);
+}
+
+/* DIVIDER */
+.divider{
+    text-align:center;
+    margin:30px 0;
+    color:#555;
+}
+
+/* STATS */
+.stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+    padding:40px;
+}
+
+.card{
+    background:var(--secondary);
+    padding:25px;
+    border-radius:12px;
+    text-align:center;
+}
+
+.card h3{
+    color:var(--primary);
+    font-size:28px;
+}
+
+/* PROCESS */
+.process{
+    padding:60px 40px;
+    text-align:center;
+}
+
+.process h2{
+    color:var(--primary);
+    margin-bottom:30px;
+}
+
+.steps{
+    display:flex;
+    justify-content:space-between;
+    gap:20px;
+}
+
+.step{
+    flex:1;
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.05);
+}
+
+.step img{
+    width:80px;
+    height:80px;
+    border-radius:50%;
+    margin-bottom:10px;
+}
+
+/* FOOTER */
+footer{
+    background:var(--secondary);
+    padding:25px 40px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+footer button{
+    background:var(--primary);
+    color:white;
+    padding:12px 18px;
+    border:none;
+    border-radius:30px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <h1>FeedBridge 🌿</h1>
+        <span>Connecting Meals 🧡 Saving Lives</span>
+    </div>
+
+    <nav>
+        <a class="active" href="#">Home</a>
+        <a href="#">About Us</a>
+        <a href="#">How It Works</a>
+        <a href="#">Impact</a>
+        <a href="#">Contact</a>
+    </nav>
+
+    <a href="donate.html">
+        <button>Donate Food</button>
+    </a>
+</header>
+
+<div class="welcome">
+    ✨ Welcome to FeedBridge — <span id="typing-text"></span>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+
+    <div class="hero-left">
+        <div class="badge">🌱 Share Today, Nourish Tomorrow</div>
+        <h2>Share Food,<br/>Reduce Hunger.</h2>
+        <p>We connect excess food from homes & restaurants to people in need.</p>
+
+        <!-- ✅ FIXED BUTTON -->
+        <button class="cta" onclick="goDonate()">Donate Food Now ➜</button>
+    </div>
+
+    <div class="hero-right">
+        <img src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d" />
+    </div>
+
+</section>
+
+<div class="divider">
+    ─── Connect Meal ❤️ Lives Saved ───
+</div>
+
+<!-- STATS -->
+<section class="stats">
+
+    <div class="card">
+        <h3 id="donationsCount">0</h3>
+        <p>Donations</p>
+    </div>
+
+    <div class="card">
+        <h3 id="mealsCount">0</h3>
+        <p>Meals Served</p>
+    </div>
+
+    <div class="card">
+        <h3>Live</h3>
+        <p>Impact Updates</p>
+    </div>
+
+</section>
+
+<!-- PROCESS -->
+<section class="process">
+    <h2>Together, We Create Impact 🧡</h2>
+
+    <div class="steps">
+
+        <div class="step">
+        <img src="https://images.unsplash.com/photo-1589301760014-d929f3979dbc" />
+        <h4>Food Collected</h4>            
+        <p>Nutritious food is donated with care</p>
+        </div>
+
+        <div class="step">
+            <img src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d" />
+            <h4>Bridge Connected</h4>
+            <p>We connect donors to those in need</p>
+        </div>
+
+        <div class="step">
+            <img src="https://images.unsplash.com/photo-1509099836639-18ba1795216d" />
+            <h4>Children Smile</h4>
+            <p>Together, we spread happiness & hope</p>
+        </div>
+
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <p>Your little act of kindness can change someone's life 🧡</p>
+
+    <!-- ✅ FIXED BUTTON -->
+    <button onclick="goDonate()">Donate Food Now ➜</button>
+</footer>
+
+<!-- ✅ REDIRECT SCRIPT -->
+<script>
+function goDonate(){
+    window.location.href = "donate.html";
+}
+</script>
+
+<script>
+const text = "Turning Surplus into Support ❤️";
+let index = 0;
+
+function typeEffect() {
+    if (index < text.length) {
+        document.getElementById("typing-text").innerHTML += text.charAt(index);
+        index++;
+        setTimeout(typeEffect, 50);
+    }
+}
+window.onload = typeEffect;
+</script>
+
+<script>
+async function loadStats(){
+    const res = await fetch("http://localhost:5000/donations");
+    const data = await res.json();
+
+    document.getElementById("donationsCount").innerText = data.length;
+
+    let meals = 0;
+    data.forEach(d => meals += Number(d.quantity) || 0);
+
+    document.getElementById("mealsCount").innerText = meals;
+}
+loadStats();
+</script>
+
+</body>
+</html>

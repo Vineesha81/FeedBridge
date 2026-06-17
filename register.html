@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Register - FeedBridge</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+
+<style>
+body{
+    margin:0;
+    font-family:Poppins;
+    display:flex;
+    height:100vh;
+}
+
+/* LEFT */
+.left{
+    flex:1;
+    background:linear-gradient(135deg,#22c55e,#16a34a);
+    color:white;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+}
+
+/* RIGHT */
+.right{
+    flex:1;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#f8fafc;
+}
+
+.box{
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    width:320px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.1);
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border-radius:8px;
+    border:1px solid #ddd;
+}
+
+.password-box{
+    position:relative;
+}
+
+.eye{
+    position:absolute;
+    right:10px;
+    top:50%;
+    transform:translateY(-50%);
+    cursor:pointer;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    background:#22c55e;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+button:disabled{
+    background:gray;
+}
+
+.step{display:none;}
+.active{display:block;}
+
+#error{
+    color:red;
+    font-size:12px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="left">
+    <h1>FeedBridge 🌿</h1>
+    <p style="font-size:14px;">Connecting Meals 🧡 Saving Lives</p>
+    <p>Create your account</p>
+</div>
+
+<div class="right">
+<div class="box">
+
+<h2>Register</h2>
+
+<p id="error"></p>
+
+<!-- STEP 1 -->
+<div id="step1" class="active">
+    <input id="name" placeholder="Name">
+    <input id="contact" placeholder="Phone or Email">
+
+    <div class="password-box">
+        <input id="password" type="password" placeholder="Password" oninput="checkStrength()">
+        <span class="eye" onclick="togglePassword()">👁</span>
+    </div>
+
+    <div id="strength" style="height:6px;border-radius:5px;margin-top:5px;"></div>
+    <p id="strengthText" style="font-size:12px;"></p>
+
+    <button onclick="sendOtp()">Send OTP</button>
+</div>
+
+<!-- STEP 2 -->
+<div id="step2" class="step">
+    <input id="otp" placeholder="Enter OTP">
+    <button onclick="verifyOtp()">Verify & Register</button>
+</div>
+
+</div>
+</div>
+
+<script>
+
+let userData = {};
+
+function showError(msg){
+    document.getElementById("error").innerText = msg;
+}
+
+// 👁 PASSWORD TOGGLE
+function togglePassword(){
+    const input = document.getElementById("password");
+    input.type = input.type === "password" ? "text" : "password";
+}
+
+// 🔐 PASSWORD STRENGTH
+function checkStrength(){
+    const pass = document.getElementById("password").value;
+    const bar = document.getElementById("strength");
+    const text = document.getElementById("strengthText");
+
+    if(pass.length < 4){
+        bar.style.width="30%";
+        bar.style.background="red";
+        text.innerText="Weak";
+    }
+    else if(pass.match(/^(?=.*[A-Za-z])(?=.*\d).{6,}$/)){
+        bar.style.width="100%";
+        bar.style.background="green";
+        text.innerText="Strong 💪";
+    }
+    else{
+        bar.style.width="60%";
+        bar.style.background="orange";
+        text.innerText="Medium";
+    }
+}
+
+// 📲 SEND OTP (NO REGISTER HERE)
+async function sendOtp(){
+    try{
+
+        const name=document.getElementById("name").value;
+        const contact=document.getElementById("contact").value;
+        const password=document.getElementById("password").value;
+
+        if(!name || !contact || !password){
+            showError("All fields required");
+            return;
+        }
+
+        let payload = {name,password};
+
+        if(contact.includes("@")){
+            payload.email = contact;
+        }else{
+            payload.phone = contact;
+        }
+
+        const res = await fetch("http://localhost:5000/send-otp",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+
+        if(!res.ok){
+            showError(data.msg);
+            return;
+        }
+
+        alert("OTP sent (check terminal)");
+
+        userData = payload;
+
+        document.getElementById("step1").classList.remove("active");
+        document.getElementById("step2").classList.add("active");
+
+    }catch(err){
+        console.log(err);
+        showError("Server not running");
+    }
+}
+
+// 🔐 VERIFY OTP + REGISTER
+async function verifyOtp(){
+    const otp = document.getElementById("otp").value;
+
+    try{
+        const res = await fetch("http://localhost:5000/verify-otp",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body: JSON.stringify({
+                phone: userData.phone,
+                email: userData.email,
+                otp
+            })
+        });
+
+        const data = await res.json();
+
+        if(res.ok){
+            alert("Registered Successfully 🎉");
+            window.location="login.html";
+        }else{
+            showError(data.msg);
+        }
+
+    }catch(err){
+        showError("Server error");
+    }
+}
+
+</script>
+
+</body>
+</html>

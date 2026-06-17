@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FeedBridge Smart Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+body{background:#f8fafc;}
+
+header{
+display:flex;justify-content:space-between;align-items:center;
+padding:20px 60px;background:white;
+box-shadow:0 2px 10px rgba(0,0,0,0.05);
+}
+
+.logo{color:#22c55e;}
+.logout{background:#ef4444;color:white;padding:8px;border:none;border-radius:6px;}
+
+.stats{display:flex;gap:20px;padding:20px;}
+.stat{
+background:white;padding:15px;border-radius:10px;
+box-shadow:0 2px 8px rgba(0,0,0,0.05);
+flex:1;text-align:center;
+}
+
+#map{height:320px;margin:20px;border-radius:12px;}
+
+.container{
+padding:20px;
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+gap:20px;
+}
+
+.card{
+background:white;padding:20px;border-radius:12px;
+box-shadow:0 4px 12px rgba(0,0,0,0.08);
+transition:0.3s;
+}
+
+.card:hover{transform:translateY(-5px);}
+
+.high{border-left:6px solid red;}
+.medium{border-left:6px solid orange;}
+.low{border-left:6px solid green;}
+
+button{
+padding:10px;border:none;border-radius:8px;
+background:#22c55e;color:white;cursor:pointer;margin-top:10px;
+}
+
+#toast{
+position:fixed;top:20px;right:20px;
+background:red;color:white;padding:12px;border-radius:8px;
+display:none;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">
+<h1>FeedBridge 🌿</h1>
+<span>Connecting Meals 🧡 Saving Lives</span>
+</div>
+<button class="logout" onclick="logout()">Logout</button>
+</header>
+
+<div class="stats">
+<div class="stat"><h3 id="total">0</h3><p>Donations</p></div>
+<div class="stat"><h3 id="meals">0</h3><p>Meals</p></div>
+<div class="stat"><h3 id="pending">0</h3><p>Pending</p></div>
+</div>
+
+<div id="map"></div>
+<div class="container" id="container"></div>
+
+<div id="toast">🔥 High Priority Nearby!</div>
+
+<script>
+
+const API="http://localhost:5000";
+const role = localStorage.getItem("role");
+
+// 🔐 AUTH
+if(!localStorage.getItem("token")){
+alert("Login first");
+window.location="login.html";
+}
+
+// 🚪 LOGOUT
+function logout(){
+localStorage.clear();
+window.location="login.html";
+}
+
+// 🗺 MAP
+const map=L.map('map').setView([17.5,78.4],12);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+// 📍 USER LOCATION
+let userCoords=null;
+
+navigator.geolocation.getCurrentPosition(
+(pos)=>{
+    userCoords=[pos.coords.latitude,pos.coords.longitude];
+
+    const userMarker = L.marker(userCoords).addTo(map);
+    userMarker.bindPopup("📍 You are here");
+
+    loadData();
+},
+()=>{
+    console.log("Location denied");
+    loadData();
+}
+);
+
+// 📍 PARSE LOCATION
+function parseLocation(loc){
+if(!loc) return null;
+
+loc = loc.replace("Lat:","").replace("Lon:","").replace(/\s/g,"");
+
+const parts = loc.split(",");
+if(parts.length !== 2) return null;
+
+const lat = parseFloat(parts[0]);
+const lon = parseFloat(parts[1]);
+
+if(isNaN(lat) || isNaN(lon)) return null;
+
+return [lat,lon];
+}
+
+// 📏 DISTANCE
+function distance(a,b){
+return Math.sqrt((a[0]-b[0])**2+(a[1]-b[1])**2);
+}
+
+// 🔔 TOAST
+let shown=false;
+function showToast(){
+if(shown) return;
+shown=true;
+const t=document.getElementById("toast");
+t.style.display="block";
+setTimeout(()=>t.style.display="none",3000);
+}
+
+// 🗺 MARKERS
+let markers=[];
+
+// 🚀 LOAD DATA
+async function loadData(){
+
+try{
+const res=await fetch(`${API}/donations`);
+const data=await res.json();
+
+const container=document.getElementById("container");
+container.innerHTML="";
+
+// clear markers
+markers.forEach(m=>map.removeLayer(m));
+markers=[];
+
+// stats
+document.getElementById("total").innerText=data.length;
+
+let meals=0,pending=0;
+data.forEach(d=>{
+meals+=Number(d.quantity)||0;
+if(d.status==="Pending") pending++;
+});
+
+document.getElementById("meals").innerText=meals;
+document.getElementById("pending").innerText=pending;
+
+// 🧠 AI SORT
+data.sort((a,b)=>{
+const p={High:3,Medium:2,Low:1};
+
+let scoreA=p[a.priority]||0;
+let scoreB=p[b.priority]||0;
+
+if(userCoords){
+const ca=parseLocation(a.location);
+const cb=parseLocation(b.location);
+
+if(ca) scoreA+=1/(distance(userCoords,ca)+0.01);
+if(cb) scoreB+=1/(distance(userCoords,cb)+0.01);
+}
+
+return scoreB-scoreA;
+});
+
+let best=null;
+
+// render
+data.forEach(d=>{
+
+const coords=parseLocation(d.location);
+
+if(coords){
+if(!best) best=coords;
+
+const marker=L.marker(coords)
+.addTo(map)
+.bindPopup(`<b>${d.food}</b><br>${d.quantity} meals`);
+
+markers.push(marker);
+}
+
+// alert
+if(d.priority==="High" && d.status==="Pending"){
+showToast();
+}
+
+const card=document.createElement("div");
+card.className=`card ${d.priority.toLowerCase()}`;
+
+card.innerHTML=`
+<h3>${d.food}</h3>
+<p><b>${d.name}</b></p>
+<p>${d.quantity} meals</p>
+<p>Status: ${d.status}</p>
+<p>${d.createdAt ? new Date(d.createdAt).toLocaleString() : ""}</p>
+
+${role!=="user" ? `
+<button onclick="markCollected('${d._id}')">
+✅ Mark Collected
+</button>` : ""}
+`;
+
+container.appendChild(card);
+
+});
+
+// auto zoom
+if(best){
+map.setView(best,13);
+}
+
+}catch(err){
+console.log("Error:",err);
+}
+
+}
+
+// ✅ UPDATE
+async function markCollected(id){
+await fetch(`${API}/donation/${id}`,{method:"PUT"});
+loadData();
+}
+
+// 🔁 LIVE
+setInterval(loadData,5000);
+
+</script>
+
+</body>
+</html>

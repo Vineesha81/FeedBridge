@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile - FeedBridge</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --bg:#f8fafc;
+    --card:white;
+    --text:#111;
+}
+
+.dark{
+    --bg:#0f172a;
+    --card:#1e293b;
+    --text:white;
+}
+
+body{
+    margin:0;
+    font-family:Poppins;
+    background:var(--bg);
+    color:var(--text);
+}
+
+/* HEADER */
+header{
+    display:flex;
+    justify-content:space-between;
+    padding:20px 60px;
+    background:var(--card);
+}
+
+/* CONTAINER */
+.container{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:85vh;
+}
+
+/* CARD */
+.card{
+    background:var(--card);
+    padding:30px;
+    width:400px;
+    border-radius:15px;
+    text-align:center;
+    box-shadow:0 6px 20px rgba(0,0,0,0.1);
+}
+
+/* AVATAR */
+.avatar{
+    width:100px;
+    height:100px;
+    border-radius:50%;
+    background:#22c55e;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:35px;
+    color:white;
+    margin:auto;
+}
+
+/* INPUTS */
+input{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+/* BUTTONS */
+button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+.save{background:#22c55e;color:white;}
+.logout{background:#ef4444;color:white;}
+.darkbtn{background:#333;color:white;}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>👤 Profile</h2>
+    <button class="darkbtn" onclick="toggleDark()">🌙 Dark Mode</button>
+</header>
+
+<div class="container">
+
+<div class="card">
+
+<div class="avatar" id="avatar">👤</div>
+
+<h3 id="username">User</h3>
+
+<p id="donations">Total Donations: 0</p>
+
+<input id="email" placeholder="Email">
+<input id="phone" placeholder="Phone">
+
+<input type="file" id="image">
+
+<button class="save" onclick="updateProfile()">💾 Save Changes</button>
+<button class="logout" onclick="logout()">🚪 Logout</button>
+
+</div>
+
+</div>
+
+<script>
+
+// AUTH
+const token = localStorage.getItem("token");
+if(!token) location="login.html";
+
+// GET ID
+const payload = JSON.parse(atob(token.split(".")[1]));
+const userId = payload.id;
+
+// FETCH USER
+fetch(`http://localhost:5000/profile/${userId}`)
+.then(res=>res.json())
+.then(data=>{
+
+    document.getElementById("email").value = data.email;
+    document.getElementById("phone").value = data.phone;
+
+    const name = data.email || data.phone;
+    document.getElementById("username").innerText = name;
+    document.getElementById("avatar").innerText = name.charAt(0).toUpperCase();
+
+    // FETCH DONATION COUNT
+    fetch(`http://localhost:5000/my-donations/${data.phone}`)
+    .then(res=>res.json())
+    .then(d=>{
+        document.getElementById("donations").innerText = 
+        "Total Donations: " + d.count;
+    });
+});
+
+// UPDATE PROFILE
+async function updateProfile(){
+    const email = document.getElementById("email").value;
+    const phone = document.getElementById("phone").value;
+
+    await fetch(`http://localhost:5000/profile/${userId}`,{
+        method:"PUT",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({email,phone})
+    });
+
+    alert("Profile Updated ✅");
+}
+
+// LOGOUT
+function logout(){
+    localStorage.removeItem("token");
+    location="login.html";
+}
+
+// DARK MODE
+function toggleDark(){
+    document.body.classList.toggle("dark");
+}
+
+</script>
+
+</body>
+</html>

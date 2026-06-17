@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Login - FeedBridge</title>
+
+<style>
+body{
+    margin:0;
+    font-family:sans-serif;
+    display:flex;
+    height:100vh;
+}
+
+.left{
+    flex:1;
+    background:#22c55e;
+    color:white;
+    display:flex;
+    flex-direction: column;
+    justify-content:center;
+    align-items:center;
+}
+
+.right{
+    flex:1;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#f8fafc;
+}
+
+.box{
+    background:white;
+    padding:30px;
+    width:300px;
+    border-radius:10px;
+}
+
+input,button{
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+}
+
+button{
+    background:#22c55e;
+    color:white;
+    border:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="left">
+    <h1>FeedBridge 🌿</h1>
+    <p>Connecting Meals 🧡 Saving Lives</p>
+</div>
+
+<div class="right">
+<div class="box">
+
+<h2>Login</h2>
+
+<input id="contact" placeholder="Phone or Email">
+<input id="password" type="password" placeholder="Password">
+
+<button onclick="login()">Login</button>
+
+<p><a href="forgot.html">Forgot Password?</a></p>
+
+</div>
+</div>
+
+<script>
+const API="http://localhost:5000";
+
+async function login(){
+
+    const contact = document.getElementById("contact").value.trim();
+    const password = document.getElementById("password").value.trim();
+
+    let data = { password };
+
+    if(contact.includes("@")){
+        data.email = contact;
+    }else{
+        data.phone = contact;
+    }
+
+    try{
+        const res = await fetch("http://localhost:5000/login",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+
+        if(res.ok){
+            localStorage.setItem("token", result.token);
+            window.location = "dashboard.html";
+        }else{
+            alert(result.msg);
+        }
+
+    }catch(err){
+        alert("Server not running ❌");
+    }
+}
+</script>
+
+</body>
+</html>

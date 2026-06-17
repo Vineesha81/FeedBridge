@@ -9,7 +9,7 @@ FeedBridge is a web-based platform that helps reduce food waste by connecting fo
 Clone the repository
 
 ```
-git clone https://github.com/your-username/FeedBridge.git
+git clone https://github.com/Vineesha81/FeedBridge.git
 cd FeedBridge
 ```
 
